@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -e ':*)",
+      "Bash(npm run:*)",
+      "Bash(curl -s http://localhost:3001/api/health)",
+      "Bash(npm create:*)",
+      "Bash(npm install:*)",
+      "Bash(node_modules/.bin/vite --version)",
+      "Bash(curl -s -X POST http://localhost:3001/api/auth/login -H 'Content-Type: application/json' -d '{\"email\":\"seotamlink@example.com\",\"password\":\"Admin@124\"}')",
+      "Bash(curl -s -I -X OPTIONS http://localhost:3001/api/auth/login -H 'Origin: http://localhost:5173' -H 'Access-Control-Request-Method: POST')",
+      "Bash(lsof -ti:3001)",
+      "Bash(xargs kill:*)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:api.github.com)",
+      "Bash(curl -s \"https://raw.githubusercontent.com/seotamlink/timemachine-ultra/main/backend/server.js\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/seotamlink/timemachine-ultra/main/frontend/src/components/ResultsGrid.jsx\")",
+      "WebFetch(domain:checkdomain.68group.info)",
+      "Bash(ssh -o StrictHostKeyChecking=no root@139.59.120.190 \"echo connected && ls /www/wwwroot/ 2>/dev/null || echo 'dir not exist'\")",
+      "Bash(ssh root@139.59.120.190 \"mkdir -p /www/wwwroot/haidang.xyz/backend /www/wwwroot/haidang.xyz/public && echo done\")",
+      "Bash(rsync -avz /Users/mac/domain-lookup/frontend/dist/ root@139.59.120.190:/www/wwwroot/haidang.xyz/public/)",
+      "Bash(ssh root@139.59.120.190 \"cd /www/wwwroot/haidang.xyz/backend && npm install --production 2>&1 | tail -5\")"
+    ]
+  }
+}

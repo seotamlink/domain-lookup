@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Form</title>
+<style>
+  :root{
+    --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3347;
+    --text:#e8eaf0;--text-muted:#8b90a8;--text-faint:#565c7a;
+    --accent:#6c8fff;--green:#22c55e;--red:#ef4444;
+    --radius:10px;--radius-sm:6px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;}
+
+  /* LOGIN */
+  #login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;}
+  .login-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px;width:100%;max-width:360px;}
+  .login-logo{text-align:center;margin-bottom:28px;}
+  .login-logo h1{font-size:22px;font-weight:700;}
+  .login-logo p{font-size:13px;color:var(--text-muted);margin-top:4px;}
+  .fg{margin-bottom:14px;}
+  .fg label{display:block;font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}
+  .fg input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:14px;padding:10px 14px;outline:none;transition:border-color .15s;}
+  .fg input:focus{border-color:var(--accent);}
+  .btn-primary{width:100%;background:var(--accent);border:none;border-radius:var(--radius-sm);color:#fff;cursor:pointer;font-size:14px;font-weight:600;padding:11px;margin-top:4px;transition:opacity .15s;}
+  .btn-primary:hover{opacity:.85;}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+  .login-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:var(--radius-sm);color:var(--red);font-size:13px;padding:10px 14px;margin-top:12px;display:none;}
+
+  /* APP */
+  #app-screen{display:none;}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:14px 24px;position:sticky;top:0;z-index:10;}
+  .topbar h1{font-size:16px;font-weight:700;}
+  .topbar-right{display:flex;align-items:center;gap:10px;}
+  .user-badge{background:var(--surface2);border:1px solid var(--border);border-radius:20px;color:var(--text-muted);font-size:12px;padding:4px 12px;}
+  .btn-sm{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-muted);cursor:pointer;font-size:12px;padding:5px 12px;transition:all .15s;}
+  .btn-sm:hover{border-color:var(--red);color:var(--red);}
+
+  .main{max-width:720px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* CARD */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px;}
+  .card-title{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px;}
+
+  .row{display:grid;gap:10px;margin-bottom:10px;}
+  .row.c2{grid-template-columns:1fr 1fr;}
+  .row.c3{grid-template-columns:1fr 1fr 1fr;}
+  .row.c4{grid-template-columns:1fr 1fr 1fr 1fr;}
+
+  .field label{display:block;font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;}
+  .field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;padding:8px 11px;outline:none;transition:border-color .15s;font-family:inherit;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);}
+  .field input[readonly]{color:var(--text-muted);}
+  .field select option{background:var(--surface2);}
+
+  /* LINK FORM */
+  .items-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .items-title{font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;}
+  .btn-add-item{background:rgba(108,143,255,.1);border:1px solid rgba(108,143,255,.3);border-radius:var(--radius-sm);color:var(--accent);cursor:pointer;font-size:12px;font-weight:700;padding:5px 14px;transition:all .15s;}
+  .btn-add-item:hover{background:rgba(108,143,255,.2);}
+
+  .item-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;}
+  .item-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .item-num{font-size:12px;font-weight:700;color:var(--accent);}
+  .btn-rm{background:none;border:none;color:var(--text-faint);cursor:pointer;font-size:20px;line-height:1;padding:0 2px;transition:color .15s;}
+  .btn-rm:hover{color:var(--red);}
+  .anchor-block{background:rgba(0,0,0,.2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;margin-top:8px;}
+  .anchor-label{font-size:10px;font-weight:700;color:var(--text-faint);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+
+  /* PRICE */
+  .price-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-top:6px;}
+  .p-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-muted);margin-bottom:6px;}
+  .p-row:last-child{margin-bottom:0;padding-top:10px;border-top:1px solid var(--border);}
+  .p-row span:last-child{font-weight:700;color:var(--text);}
+  .p-row.total span:last-child{color:var(--green);font-size:15px;}
+
+  /* OUTPUT */
+  .output-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:18px;font-family:'SF Mono','Fira Code',monospace;font-size:12.5px;line-height:1.8;color:var(--text);white-space:pre-wrap;word-break:break-all;display:none;margin-top:14px;}
+  .action-row{display:flex;gap:10px;margin-top:14px;}
+  .btn-gen{flex:1;background:var(--accent);border:none;border-radius:var(--radius-sm);color:#fff;cursor:pointer;font-size:14px;font-weight:700;padding:12px;transition:opacity .15s;}
+  .btn-gen:hover{opacity:.85;}
+  .btn-copy{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:var(--radius-sm);color:var(--green);cursor:pointer;font-size:13px;font-weight:700;padding:12px 20px;transition:all .15s;display:none;}
+  .btn-copy:hover{background:rgba(34,197,94,.2);}
+  .btn-reset{background:none;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text-muted);cursor:pointer;font-size:13px;padding:12px 16px;transition:all .15s;}
+  .btn-reset:hover{border-color:var(--red);color:var(--red);}
+
+  /* CONTENT SPECIFIC */
+  .content-web-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+  .content-web-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;padding:8px 11px;outline:none;transition:border-color .15s;font-family:inherit;}
+  .content-web-row input:focus{border-color:var(--accent);}
+  .file-row{display:flex;gap:8px;margin-bottom:8px;align-items:center;}
+  .file-row input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-size:13px;padding:8px 11px;outline:none;transition:border-color .15s;font-family:inherit;}
+  .file-row input:focus{border-color:var(--accent);}
+
+  .hint{font-size:11px;color:var(--text-faint);margin-top:4px;}
+
+  @media(max-width:560px){
+    .row.c2,.row.c3,.row.c4{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo"><h1>📋 Tama</h1><p>Đăng nhập để sử dụng</p></div>
+    <div class="fg"><label>Username</label><input type="text" id="inp-user" placeholder="Nhập username" autocomplete="username"/></div>
+    <div class="fg"><label>Mật khẩu</label><input type="password" id="inp-pass" placeholder="Nhập mật khẩu" autocomplete="current-password"/></div>
+    <button class="btn-primary" id="btn-login">Đăng nhập</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app-screen">
+  <div class="topbar">
+    <h1>📋 SEO Order Form</h1>
+    <div class="topbar-right">
+      <span class="user-badge" id="display-user"></span>
+      <button class="btn-sm" id="btn-logout">Đăng xuất</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- THÔNG TIN CHUNG -->
+    <div class="card">
+      <div class="card-title">Thông tin chung</div>
+      <div class="row c4">
+        <div class="field"><label>Ngày</label><input type="text" id="f-date" readonly/></div>
+        <div class="field"><label>Số thứ tự</label><input type="number" id="f-stt" placeholder="1" min="1"/></div>
+        <div class="field"><label>Nhân viên</label><input type="text" id="f-nv" value="Tama"/></div>
+        <div class="field">
+          <label>Loại dịch vụ</label>
+          <select id="f-loai" onchange="onLoaiChange()">
+            <option value="textlink">Text Link</option>
+            <option value="guestpost">Guest Post</option>
+            <option value="giahan">Gia hạn Text Link</option>
+            <option value="entity">Gói Entity</option>
+            <option value="bo">Bộ link</option>
+            <option value="content">Content</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM LINK (textlink, guestpost, entity, giahan, bo) -->
+    <div id="form-link">
+      <div class="card">
+        <div class="card-title">Thông tin đề xuất</div>
+        <div class="row">
+          <div class="field"><label>Cho site (client)</label><input type="text" id="f-site" placeholder="https://client.com"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="items-header">
+          <span class="items-title">Danh sách website</span>
+          <button class="btn-add-item" onclick="addLinkItem()">+ Thêm</button>
+        </div>
+        <div id="link-items-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Tổng tiền & Chiết khấu</div>
+        <div class="row c2">
+          <div class="field"><label>Chiết khấu (%)</label><input type="number" id="f-ck" placeholder="0" min="0" max="100" value="0" oninput="calcLinkTotal()"/></div>
+        </div>
+        <div class="price-box">
+          <div class="p-row"><span>Tổng gốc</span><span id="lps-goc">0 vnđ</span></div>
+          <div class="p-row"><span>Chiết khấu</span><span id="lps-ck">—</span></div>
+          <div class="p-row total"><span>Còn lại</span><span id="lps-con">0 vnđ</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Liên hệ & Tài liệu</div>
+        <div class="row c2">
+          <div class="field"><label>Đối tác</label><input type="text" id="f-doitac" placeholder="@username"/></div>
+          <div class="field"><label>File báo giá</label><input type="text" id="f-file" placeholder="https://docs.google.com/..."/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM CONTENT -->
+    <div id="form-content" style="display:none">
+      <div class="card">
+        <div class="card-title">Thông tin Content</div>
+
+        <!-- websites -->
+        <div class="items-header" style="margin-bottom:8px">
+          <span class="items-title">Danh sách website</span>
+          <button class="btn-add-item" onclick="addContentWeb()">+ Thêm</button>
+        </div>
+        <div id="content-webs"></div>
+
+        <div style="height:14px"></div>
+
+        <!-- price per 1k -->
+        <div class="row c3">
+          <div class="field">
+            <label>Giá / 1k từ (VNĐ)</label>
+            <input type="number" id="c-price1k" placeholder="35000" oninput="calcContentTotal()"/>
+            <div class="hint">Ví dụ: 35000</div>
+          </div>
+          <div class="field">
+            <label>Gói dịch vụ</label>
+            <input type="text" id="c-goi" placeholder="viết AI + ảnh + đăng bài"/>
+          </div>
+          <div class="field" style="grid-column:span 1"></div>
+        </div>
+
+        <!-- bai / tu -->
+        <div class="row c3">
+          <div class="field">
+            <label>Số bài</label>
+            <input type="number" id="c-bai" placeholder="80" oninput="calcContentTotal()"/>
+          </div>
+          <div class="field">
+            <label>Tổng số từ</label>
+            <input type="number" id="c-tu" placeholder="82000" oninput="calcContentTotal()"/>
+          </div>
+          <div class="field">
+            <label>Tổng tiền (tự tính)</label>
+            <input type="text" id="c-total-display" readonly placeholder="—"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- file plans -->
+      <div class="card">
+        <div class="items-header" style="margin-bottom:8px">
+          <span class="items-title">File Plan thực hiện</span>
+          <button class="btn-add-item" onclick="addFileLink()">+ Thêm</button>
+        </div>
+        <div id="content-files"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Liên hệ</div>
+        <div class="row">
+          <div class="field"><label>Đối tác</label><input type="text" id="c-doitac" placeholder="@username"/></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="action-row">
+      <button class="btn-gen" onclick="generate()">⚡ Tạo nội dung</button>
+      <button class="btn-copy" id="btn-copy" onclick="copyOutput()">📋 Copy Telegram</button>
+      <button class="btn-reset" onclick="resetForm()">↺ Làm mới</button>
+    </div>
+    <pre class="output-box" id="output-box"></pre>
+
+  </div>
+</div>
+
+<script>
+const API = 'https://trxavc.com/api';
+let token = localStorage.getItem('seoform_token');
+let loginUser = localStorage.getItem('seoform_username');
+let linkCount = 0, webCount = 0, fileCount = 0;
+
+// ── AUTH ──
+document.getElementById('btn-login').addEventListener('click', doLogin);
+document.getElementById('inp-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('btn-logout').addEventListener('click', () => {
+  localStorage.removeItem('seoform_token'); localStorage.removeItem('seoform_username');
+  document.getElementById('app-screen').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+});
+
+async function doLogin() {
+  const btn=document.getElementById('btn-login');
+  const errEl=document.getElementById('login-error');
+  const u=document.getElementById('inp-user').value.trim();
+  const p=document.getElementById('inp-pass').value;
+  if(!u||!p) return;
+  btn.disabled=true; btn.textContent='Đang đăng nhập…'; errEl.style.display='none';
+  try {
+    const res=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||'Sai thông tin đăng nhập');
+    token=data.token; loginUser=data.username||u;
+    localStorage.setItem('seoform_token',token); localStorage.setItem('seoform_username',loginUser);
+    showApp();
+  } catch(e){ errEl.textContent=e.message; errEl.style.display='block'; }
+  finally{ btn.disabled=false; btn.textContent='Đăng nhập'; }
+}
+
+function showApp() {
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  document.getElementById('display-user').textContent='👤 '+loginUser;
+  const now=new Date();
+  document.getElementById('f-date').value=`${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+  addLinkItem();
+  addContentWeb(); addContentWeb();
+  addFileLink();
+}
+if(token) showApp();
+
+// ── LOAI CHANGE ──
+const LOAI_LABEL={textlink:'đặt text link',guestpost:'đặt GP',giahan:'gia hạn text link',entity:'mua gói entity',bo:'mua bộ link',content:'dịch vụ content'};
+
+function onLoaiChange() {
+  const loai=document.getElementById('f-loai').value;
+  const isContent = loai==='content';
+  document.getElementById('form-link').style.display = isContent?'none':'';
+  document.getElementById('form-content').style.display = isContent?'':'none';
+  // show anchor2 if guestpost
+  document.querySelectorAll('.anchor2-block').forEach(el=>el.style.display=loai==='guestpost'?'':'none');
+}
+
+// ── LINK ITEMS ──
+function addLinkItem() {
+  linkCount++;
+  const n=linkCount;
+  const isGP=document.getElementById('f-loai').value==='guestpost';
+  const div=document.createElement('div');
+  div.className='item-card'; div.id=`litem-${n}`;
+  div.innerHTML=`
+    <div class="item-head">
+      <span class="item-num">#${n}</span>
+      <button class="btn-rm" onclick="removeLinkItem(${n})">×</button>
+    </div>
+    <div class="row c2">
+      <div class="field"><label>Website đặt link</label><input type="text" class="li-domain" placeholder="https://example.com" oninput="calcLinkTotal()"/></div>
+      <div class="field"><label>Giá (VNĐ)</label><input type="number" class="li-gia" placeholder="1000000" oninput="calcLinkTotal()"/></div>
+    </div>
+    <div class="anchor-block">
+      <div class="anchor-label">Anchor 1</div>
+      <div class="row c2">
+        <div class="field"><label>Anchor text</label><input type="text" class="li-a1" placeholder="từ khóa anchor"/></div>
+        <div class="field"><label>URL đích</label><input type="text" class="li-u1" placeholder="https://client.com/page"/></div>
+      </div>
+    </div>
+    <div class="anchor-block anchor2-block" style="display:${isGP?'':'none'}">
+      <div class="anchor-label">Anchor 2 <span style="color:var(--text-faint);font-weight:400">(tùy chọn)</span></div>
+      <div class="row c2">
+        <div class="field"><label>Anchor text</label><input type="text" class="li-a2" placeholder="từ khóa anchor 2"/></div>
+        <div class="field"><label>URL đích</label><input type="text" class="li-u2" placeholder="https://client.com/page2"/></div>
+      </div>
+    </div>`;
+  document.getElementById('link-items-list').appendChild(div);
+}
+
+function removeLinkItem(n) {
+  document.getElementById(`litem-${n}`)?.remove();
+  calcLinkTotal();
+}
+
+function fmtVND(n){ return n.toLocaleString('vi-VN')+' vnđ'; }
+
+function calcLinkTotal() {
+  const total=[...document.querySelectorAll('.li-gia')].reduce((s,el)=>s+(parseInt(el.value)||0),0);
+  const ck=parseFloat(document.getElementById('f-ck').value)||0;
+  const discount=Math.round(total*ck/100);
+  document.getElementById('lps-goc').textContent=fmtVND(total);
+  document.getElementById('lps-ck').textContent=ck>0?`-${fmtVND(discount)} (${ck}%)`:'—';
+  document.getElementById('lps-con').textContent=fmtVND(total-discount);
+}
+
+// ── CONTENT WEBS ──
+function addContentWeb() {
+  webCount++;
+  const n=webCount;
+  const div=document.createElement('div');
+  div.className='content-web-row'; div.id=`cweb-${n}`;
+  div.innerHTML=`<input type="text" class="c-web" placeholder="https://example.com"/><button class="btn-rm" onclick="removeContentWeb(${n})">×</button>`;
+  document.getElementById('content-webs').appendChild(div);
+}
+function removeContentWeb(n){ document.getElementById(`cweb-${n}`)?.remove(); }
+
+// ── FILE LINKS ──
+function addFileLink() {
+  fileCount++;
+  const n=fileCount;
+  const div=document.createElement('div');
+  div.className='file-row'; div.id=`flink-${n}`;
+  div.innerHTML=`<input type="text" class="c-file" placeholder="https://docs.google.com/..."/><button class="btn-rm" onclick="removeFileLink(${n})">×</button>`;
+  document.getElementById('content-files').appendChild(div);
+}
+function removeFileLink(n){ document.getElementById(`flink-${n}`)?.remove(); }
+
+// ── CONTENT TOTAL ──
+function calcContentTotal() {
+  const price1k=parseInt(document.getElementById('c-price1k').value)||0;
+  const tu=parseInt(document.getElementById('c-tu').value)||0;
+  if(!price1k||!tu){ document.getElementById('c-total-display').value='—'; return; }
+  const total=Math.round(tu/1000*price1k);
+  document.getElementById('c-total-display').value=total.toLocaleString('vi-VN')+' vnđ';
+}
+
+// ── GENERATE ──
+function generate() {
+  const stt=document.getElementById('f-stt').value.trim();
+  const nv=document.getElementById('f-nv').value.trim()||'Tama';
+  const date=document.getElementById('f-date').value;
+  const loai=document.getElementById('f-loai').value;
+
+  if(!stt){ alert('Vui lòng điền Số thứ tự'); return; }
+
+  let out='';
+
+  if(loai==='content') {
+    // CONTENT
+    const webs=[...document.querySelectorAll('.c-web')].map(el=>el.value.trim()).filter(Boolean);
+    const price1k=parseInt(document.getElementById('c-price1k').value)||0;
+    const goi=document.getElementById('c-goi').value.trim();
+    const bai=document.getElementById('c-bai').value.trim();
+    const tu=parseInt(document.getElementById('c-tu').value)||0;
+    const files=[...document.querySelectorAll('.c-file')].map(el=>el.value.trim()).filter(Boolean);
+    const doitac=document.getElementById('c-doitac').value.trim();
+    const total=tu&&price1k?Math.round(tu/1000*price1k):0;
+
+    if(!webs.length){ alert('Vui lòng thêm ít nhất 1 website'); return; }
+
+    out+=`Ngày: ${date}\n`;
+    out+=`Số thứ tự: ${stt}\n`;
+    out+=`Nhân viên: ${nv}\n`;
+    out+=`Đề xuất: Dịch vụ content cho ${webs.length} web\n\n`;
+    webs.forEach(w=>{ out+=`- ${w}\n`; });
+    if(price1k) out+=`\nGiá: ${price1k.toLocaleString('vi-VN')} vnd/1k từ${goi?' '+goi:''}\n`;
+    out+=`——————————\n`;
+    if(bai||tu) {
+      out+=`- ${bai?bai+' bài : ':''}${tu?tu.toLocaleString('vi-VN')+' từ':''}`;
+      if(total) out+=` = ${total.toLocaleString('vi-VN')} ₫`;
+      out+='\n';
+    }
+    if(files.length) {
+      out+=`\nFile Plan thực hiện :\n`;
+      files.forEach(f=>{ out+=`${f}\n`; });
+    }
+    out+=`——————————`;
+    if(doitac) out+=`\n\nĐối tác: ${doitac}`;
+
+  } else {
+    // LINK / GP / ENTITY / etc.
+    const site=document.getElementById('f-site').value.trim();
+    const ck=parseFloat(document.getElementById('f-ck').value)||0;
+    const doitac=document.getElementById('f-doitac').value.trim();
+    const file=document.getElementById('f-file').value.trim();
+
+    const items=[];
+    document.querySelectorAll('.item-card').forEach(card=>{
+      const domain=card.querySelector('.li-domain')?.value.trim();
+      const gia=parseInt(card.querySelector('.li-gia')?.value)||0;
+      const a1=card.querySelector('.li-a1')?.value.trim();
+      const u1=card.querySelector('.li-u1')?.value.trim();
+      const a2=card.querySelector('.li-a2')?.value.trim();
+      const u2=card.querySelector('.li-u2')?.value.trim();
+      if(domain||gia) items.push({domain,gia,a1,u1,a2,u2});
+    });
+    if(!items.length){ alert('Vui lòng thêm ít nhất 1 website'); return; }
+
+    const total=items.reduce((s,i)=>s+i.gia,0);
+    const discount=Math.round(total*ck/100);
+    const con=total-discount;
+
+    out+=`Ngày: ${date}\n`;
+    out+=`Số thứ tự: ${stt}\n`;
+    out+=`Nhân viên: ${nv}\n`;
+    out+=`Đề xuất: ${items.length} ${LOAI_LABEL[loai]} cho site: ${site||'—'}\n`;
+    items.forEach((item,idx)=>{
+      out+=`——————————————\n`;
+      out+=`${idx+1}. ${item.domain||'—'} = ${item.gia.toLocaleString('vi-VN')}\n`;
+      if(item.a1){ out+=`anchor: ${item.a1}\n`; if(item.u1) out+=`url: ${item.u1}\n`; }
+      if(item.a2){ out+=`anchor2: ${item.a2}\n`; if(item.u2) out+=`${item.u2}\n`; }
+    });
+    out+=`——————————————\n`;
+    out+=`tổng = ${total.toLocaleString('vi-VN')}`;
+    if(ck>0) out+=` ck ${ck}% = ${con.toLocaleString('vi-VN')} vnd`;
+    else out+=` vnd`;
+    if(doitac) out+=`\nđối tác: ${doitac}`;
+    if(file) out+=`\nFile báo giá: ${file}`;
+  }
+
+  const box=document.getElementById('output-box');
+  box.textContent=out; box.style.display='block';
+  document.getElementById('btn-copy').style.display='inline-block';
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function copyOutput() {
+  await navigator.clipboard.writeText(document.getElementById('output-box').textContent);
+  const btn=document.getElementById('btn-copy');
+  btn.textContent='✓ Đã copy!';
+  setTimeout(()=>btn.textContent='📋 Copy Telegram',2000);
+}
+
+function resetForm() {
+  ['f-stt','f-site','f-ck','f-doitac','f-file','c-price1k','c-goi','c-bai','c-tu','c-total-display','c-doitac'].forEach(id=>{
+    const el=document.getElementById(id); if(el&&!el.readOnly) el.value='';
+  });
+  document.getElementById('f-ck').value='0';
+  document.getElementById('f-nv').value='Tama';
+  document.getElementById('f-loai').value='textlink';
+  document.getElementById('link-items-list').innerHTML='';
+  document.getElementById('content-webs').innerHTML='';
+  document.getElementById('content-files').innerHTML='';
+  document.getElementById('output-box').style.display='none';
+  document.getElementById('btn-copy').style.display='none';
+  document.getElementById('form-link').style.display='';
+  document.getElementById('form-content').style.display='none';
+  linkCount=0; webCount=0; fileCount=0;
+  calcLinkTotal();
+  addLinkItem();
+  addContentWeb(); addContentWeb();
+  addFileLink();
+}
+</script>
+</body>
+</html>
